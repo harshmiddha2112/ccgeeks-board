@@ -13,10 +13,20 @@
   .sub, .card footer, .card time, .stats span { color: #a1a1aa; }
   .sub { margin: 0 0 1rem; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
-  .stats button { appearance: none; border: 2px solid transparent; background: #1c1c1f; color: inherit; border-radius: 12px; padding: 0.7rem 0.4rem; text-align: center; font: inherit; }
-  .stats button.on { border-color: #e4e4e7; }
+  .stats button { appearance: none; border: 2px solid transparent; background: #1c1c1f; color: #f4f4f5; border-radius: 12px; padding: 0.7rem 0.4rem; text-align: center; font: inherit; }
+  .stats button.on { border-color: #fafafa; }
   .stats b { display: block; font-size: 1.3rem; }
   .stats span { font-size: 0.75rem; }
+  .stats button.forwarded { background: #14532d; color: #dcfce7; }
+  .stats button.forwarded span { color: #86efac; }
+  .stats button.ai_filter { background: #9f1239; color: #ffe4e6; }
+  .stats button.ai_filter span { color: #fecdd3; }
+  .stats button.pre_filter { background: #44403c; color: #f5f5f4; }
+  .stats button.pre_filter span { color: #d6d3d1; }
+  .stats button.pipeline { background: #713f12; color: #fef3c7; }
+  .stats button.pipeline span { color: #fcd34d; }
+  .stats button.merged { background: #1e3a8a; color: #dbeafe; }
+  .stats button.merged span { color: #93c5fd; }
   .card { background: #1c1c1f; border-radius: 14px; padding: 0.9rem 1rem; margin: 0 0 0.7rem; }
   .card header { display: flex; gap: 0.55rem; align-items: baseline; flex-wrap: wrap; }
   .card a { color: #e4e4e7; font-weight: 650; text-decoration: none; }
@@ -24,9 +34,11 @@
   .card p { margin: 0.55rem 0 0.35rem; white-space: pre-wrap; }
   .card footer { font-size: 0.85rem; }
   .pill { font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 0.15rem 0.5rem; background: #3f3f46; }
-  .forwarded { background: #14532d; color: #bbf7d0; }
-  .merged { background: #1e3a8a; color: #bfdbfe; }
-  .pipeline { background: #713f12; color: #fde68a; }
+  .pill.forwarded { background: #14532d; color: #bbf7d0; }
+  .pill.merged { background: #1e3a8a; color: #bfdbfe; }
+  .pill.pipeline { background: #713f12; color: #fde68a; }
+  .pill.ai_filter { background: #9f1239; color: #ffe4e6; }
+  .pill.pre_filter { background: #44403c; color: #f5f5f4; }
   .empty { color: #a1a1aa; }
   .err { color: #fecaca; }
 </style>
@@ -81,7 +93,7 @@ function card(row) {
   link.href = row.tweet_url || "#";
   link.appendChild(text("@" + (row.handle || "")));
   const time = document.createElement("time");
-  time.appendChild(text(row.action === "pipeline" ? "Waiting" : when(row.seen_at)));
+  time.appendChild(text(when(row.seen_at)));
   header.append(pill, link, time);
   const body = document.createElement("p");
   body.appendChild(text((row.tweet_text || "").trim() || "Text was not saved for this one."));
@@ -114,7 +126,7 @@ function render() {
   for (const action of TABS) {
     const box = document.createElement("button");
     box.type = "button";
-    if (action === active) box.className = "on";
+    box.className = action + (action === active ? " on" : "");
     const num = document.createElement("b");
     const count = action === "all"
       ? (data.tweets || []).length + (data.pipeline || []).length
