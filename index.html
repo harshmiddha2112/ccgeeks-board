@@ -385,11 +385,15 @@ function card(deal) {
     text.className = "body";
     text.appendChild(node(body));
     copy.append(xlab, acct, text);
-    const mark = document.createElement("img");
-    mark.className = "geek";
-    mark.src = "assets/ccgeek-mark.png";
-    mark.alt = "";
-    preview.append(copy, mark);
+    preview.appendChild(copy);
+    if (handle) {
+      const mark = document.createElement("img");
+      mark.className = "geek";
+      mark.alt = "";
+      mark.src = "assets/profiles/" + handle.toLowerCase() + ".jpg";
+      mark.addEventListener("error", () => mark.remove());
+      preview.appendChild(mark);
+    }
     article.appendChild(preview);
   }
   const foot = document.createElement("p");
