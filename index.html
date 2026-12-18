@@ -36,20 +36,20 @@
   a { color: var(--green); text-underline-offset: 0.18em; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   main { max-width: 40rem; margin: 0 auto; padding: 1.75rem 1.25rem 4.5rem; }
-  .mast {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-  }
+  .mast { display: block; }
   h1 {
     margin: 0;
-    font-size: var(--step-3);
+    font-size: 2.2rem;
     font-weight: 500;
     letter-spacing: -0.03em;
     line-height: 0.95;
   }
-  .jump { font-size: var(--step-0); }
+  .jump { display: inline-block; margin-top: 0.55rem; font-size: var(--step-0); }
+  @media (min-width: 40rem) {
+    .mast { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+    h1 { font-size: var(--step-3); }
+    .jump { margin-top: 0; }
+  }
   .rules { border-bottom: 3px solid var(--ink); margin: 0.7rem 0 0; }
   .rules span { display: block; height: 1px; margin-top: 4px; background: var(--ink); }
   .kicker {
@@ -89,6 +89,7 @@
     color: var(--ink);
     border: 1px solid var(--rule);
     margin-left: -1px;
+    min-width: 0;
     min-height: 3rem;
     padding: 0.7rem 0.25rem;
     font: inherit;
@@ -105,13 +106,14 @@
   ol { list-style: none; margin: 1.15rem 0 0; padding: 0; }
   li {
     display: grid;
-    grid-template-columns: 2rem 1fr auto;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
     gap: 0.75rem;
     align-items: baseline;
     padding: 0.72rem 0;
     border-top: 1px solid var(--rule);
   }
   .rank { color: var(--green); font-variant-numeric: tabular-nums; }
+  .who { min-width: 0; overflow-wrap: anywhere; }
   .count { font-variant-numeric: tabular-nums; }
   .empty, .err { color: var(--mute); }
   .err { color: #6b2b2b; }
@@ -275,6 +277,7 @@ function renderRanks() {
     rank.className = "rank";
     rank.appendChild(node(String(index + 1)));
     const who = document.createElement("span");
+    who.className = "who";
     who.appendChild(node("@" + handle));
     const num = document.createElement("span");
     num.className = "count";
