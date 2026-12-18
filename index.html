@@ -9,11 +9,11 @@
 <style>
   :root {
     color-scheme: dark;
-    --bg: #000;
-    --bubble: #32262a;
-    --preview: #2a2e41;
+    --bg: #111;
+    --bubble: #1e1e1e;
+    --preview: #2b3036;
     --text: #fff;
-    --link: #5880dc;
+    --link: #80b0dc;
     --muted: #b7b1b3;
     --line: rgba(255, 255, 255, 0.16);
   }
@@ -79,36 +79,63 @@
     gap: 0.85rem;
     align-items: start;
   }
-  .bubble {
+  .card {
     background: var(--bubble);
     color: var(--text);
-    border-radius: 18px;
-    padding: 12px 14px 14px;
+    border-radius: 15px;
+    padding: 10px 12px 11px;
   }
-  .card:has(.tweet) .bubble { border-radius: 18px 18px 6px 6px; }
-  .bubble h2 {
-    margin: 0;
-    font-size: 1.05rem;
+  .top {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 22px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .chan { width: 36px; height: 36px; border-radius: 50%; display: block; }
+  .name { color: var(--link); font-weight: 650; font-size: 15px; }
+  .plane { width: 20px; height: 20px; justify-self: end; display: block; }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
     font-weight: 700;
-    line-height: 1.28;
+    line-height: 1.3;
   }
   .money, .tags, .exp, .via { margin: 0; }
-  .money { margin-top: 0.45rem; }
-  .bubble ul { margin: 0.75rem 0; padding-left: 1.15rem; }
-  .bubble li { margin: 0.12rem 0; }
-  .tags { margin-top: 0.35rem; }
-  .exp { margin-top: 0.2rem; }
-  .via { margin-top: 0.45rem; }
-  .src { display: inline-block; margin-top: 0.75rem; font-weight: 500; }
-  .tweet {
-    margin: 0;
-    padding: 12px 14px 14px;
+  .money { margin: -4px 0 10px; }
+  .card ul { margin: 0 0 12px; padding-left: 1.2rem; }
+  .card li { margin: 2px 0; padding-left: 0.15rem; }
+  .tags { margin-top: 2px; }
+  .exp { margin-top: 3px; }
+  .via { margin-top: 8px; }
+  .via em { font-style: italic; }
+  .src { display: inline-block; margin: 12px 0 8px; }
+  .preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px;
+    gap: 10px;
+    align-items: start;
     background: var(--preview);
-    color: #f4f4f6;
-    border-radius: 6px 6px 18px 18px;
+    border-left: 3px solid var(--link);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .xlab { color: var(--link); font-size: 13px; margin: 0; }
+  .acct { margin: 2px 0 6px; font-weight: 700; }
+  .body {
+    margin: 0;
     white-space: pre-wrap;
     font: inherit;
     line-height: 1.35;
+  }
+  .geek { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; display: block; }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    color: #8d8d93;
+    font-size: 13px;
   }
   @media (min-width: 720px) {
     .grid { grid-template-columns: 1fr 1fr; }
@@ -164,7 +191,6 @@
 <script>
 const API = "https://xkswokfeuvhgnricksdg.supabase.co/functions/v1/ccgeeks-board?view=public";
 const RANGES = { "1": 86400000, "7": 7 * 86400000, "30": 30 * 86400000 };
-const MARK = { signup_bonus: "💳", transfer_bonus: "🔁", retention: "🎁", award_chart: "📊", program_news: "📰", retail_offer: "🛍️", redemption_sweet_spot: "✈️" };
 let posted = [];
 let range = "7";
 
@@ -239,19 +265,69 @@ function addLine(parent, className, text) {
   parent.appendChild(p);
 }
 
+function postedAt(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    month: "short",
+    day: "numeric",
+  }).format(date);
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+  return day + " at " + time;
+}
+
+function channelLabel(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.hostname !== "t.me") return "";
+    if (!/^\/cc_super30\/\d+$/.test(parsed.pathname)) return "";
+    return "t.me" + parsed.pathname;
+  } catch {
+    return "";
+  }
+}
+
+function plane() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "plane");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("fill", "#80b0dc");
+  path.setAttribute("d", "M2.2 10.7 21.5 3.1 14.6 21.4l-3.2-7.4-6.8-3.3 5.1 1.2 6.4-6.2-7.4 5.6-6.5-0.6z");
+  svg.appendChild(path);
+  return svg;
+}
+
 function card(deal) {
   const article = document.createElement("article");
   article.className = "card";
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
+  const top = document.createElement("div");
+  top.className = "top";
+  const avatar = document.createElement("img");
+  avatar.className = "chan";
+  avatar.src = "assets/channel-avatar.png";
+  avatar.alt = "";
+  const name = document.createElement("a");
+  name.className = "name";
+  name.href = "https://t.me/cc_super30";
+  name.appendChild(node("CC Super30"));
+  top.append(avatar, name, plane());
+  article.appendChild(top);
+
   const headline = (deal.headline || "").trim();
-  const mark = MARK[deal.category] || "";
   if (headline) {
     const title = document.createElement("h2");
-    title.appendChild(node((mark ? mark + " " : "") + headline));
-    bubble.appendChild(title);
+    title.appendChild(node("✨ " + headline));
+    article.appendChild(title);
   }
-  if (deal.value) addLine(bubble, "money", "💰 " + deal.value);
+  if (deal.value) addLine(article, "money", "💰 " + deal.value);
   const bullets = Array.isArray(deal.bullets) ? deal.bullets.map((item) => String(item).trim()).filter(Boolean) : [];
   if (bullets.length) {
     const list = document.createElement("ul");
@@ -260,17 +336,31 @@ function card(deal) {
       li.appendChild(node(item));
       list.appendChild(li);
     }
-    bubble.appendChild(list);
+    article.appendChild(list);
   }
   const tags = Array.isArray(deal.entities) ? deal.entities.map((item) => String(item).trim()).filter(Boolean) : [];
-  if (tags.length) addLine(bubble, "tags", "🏷️ " + tags.join(", "));
-  if (deal.expiry) addLine(bubble, "exp", "⏰ Expires: " + deal.expiry);
+  if (tags.length) addLine(article, "tags", "🏷️ " + tags.join(", "));
+  addLine(article, "exp", "⏰ Expires: " + (deal.expiry || "—"));
   const handle = (deal.handle || "").trim();
-  if (handle) {
-    const via = deal.urgency === "high" ? "🔥" : deal.urgency === "med" ? "⏳" : "·";
-    addLine(bubble, "via", via + " via @" + handle);
-  }
   const tweet = safeTweet(deal.tweet_url);
+  if (handle) {
+    const via = document.createElement("p");
+    via.className = "via";
+    const em = document.createElement("em");
+    em.appendChild(node("· via "));
+    via.appendChild(em);
+    if (tweet) {
+      const who = document.createElement("a");
+      who.href = tweet;
+      who.target = "_blank";
+      who.rel = "noopener noreferrer";
+      who.appendChild(node("@" + handle));
+      via.appendChild(who);
+    } else {
+      via.appendChild(node("@" + handle));
+    }
+    article.appendChild(via);
+  }
   if (tweet) {
     const link = document.createElement("a");
     link.className = "src";
@@ -278,16 +368,44 @@ function card(deal) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.appendChild(node("View original tweet →"));
-    bubble.appendChild(link);
+    article.appendChild(link);
   }
-  article.appendChild(bubble);
   const body = (deal.tweet_text || "").trim();
   if (body) {
-    const pre = document.createElement("pre");
-    pre.className = "tweet";
-    pre.appendChild(node(body));
-    article.appendChild(pre);
+    const preview = document.createElement("div");
+    preview.className = "preview";
+    const copy = document.createElement("div");
+    const xlab = document.createElement("p");
+    xlab.className = "xlab";
+    xlab.appendChild(node("X (formerly Twitter)"));
+    const acct = document.createElement("p");
+    acct.className = "acct";
+    acct.appendChild(node(handle ? "@" + handle + " on X" : "on X"));
+    const text = document.createElement("p");
+    text.className = "body";
+    text.appendChild(node(body));
+    copy.append(xlab, acct, text);
+    const mark = document.createElement("img");
+    mark.className = "geek";
+    mark.src = "assets/ccgeek-mark.png";
+    mark.alt = "";
+    preview.append(copy, mark);
+    article.appendChild(preview);
   }
+  const foot = document.createElement("p");
+  foot.className = "foot";
+  const label = channelLabel(deal.channel_url);
+  if (label) {
+    const msg = document.createElement("a");
+    msg.href = deal.channel_url;
+    msg.target = "_blank";
+    msg.rel = "noopener noreferrer";
+    msg.appendChild(node(label));
+    foot.appendChild(msg);
+  }
+  const when = postedAt(deal.seen_at);
+  if (when) foot.appendChild(node(when));
+  if (foot.childNodes.length) article.appendChild(foot);
   return article;
 }
 
