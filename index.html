@@ -8,145 +8,255 @@
 <title>CC Geeks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: light;
     --paper: #f3eee4;
-    --sheet: #f7f4ec;
-    --ink: #1c1915;
-    --green: #1b3d32;
+    --tile: #fbf8f2;
+    --swatch: #efe6d4;
+    --ink: #161410;
+    --green: #16382c;
     --mute: #5c564c;
-    --rule: rgba(28, 25, 21, 0.2);
-    --step-0: 1.125rem;
-    --step-1: 1.45rem;
-    --step-2: 1.85rem;
-    --step-3: 2.65rem;
+    --line: rgba(22, 20, 16, 0.22);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: Newsreader, "Iowan Old Style", Palatino, Georgia, serif;
-    font-size: var(--step-0);
-    line-height: 1.5;
-    font-optical-sizing: auto;
+    font-family: Outfit, "Avenir Next", "Segoe UI", sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.35;
   }
-  a { color: var(--green); text-underline-offset: 0.18em; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-  main { max-width: 40rem; margin: 0 auto; padding: 1.75rem 1.25rem 4.5rem; }
-  .mast { display: block; }
-  h1 {
+  button, a { font: inherit; }
+  a { color: var(--green); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .board { padding: 0.85rem 0.85rem 2rem; }
+  .brand {
     margin: 0;
-    font-size: 2.2rem;
-    font-weight: 500;
+    font-family: Newsreader, Georgia, serif;
+    font-size: 1.7rem;
+    font-weight: 600;
     letter-spacing: -0.03em;
-    line-height: 0.95;
+    line-height: 1;
   }
-  .jump { display: inline-block; margin-top: 0.55rem; font-size: var(--step-0); }
-  @media (min-width: 40rem) {
-    .mast { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-    h1 { font-size: var(--step-3); }
-    .jump { margin-top: 0; }
-  }
-  .rules { border-bottom: 3px solid var(--ink); margin: 0.7rem 0 0; }
-  .rules span { display: block; height: 1px; margin-top: 4px; background: var(--ink); }
-  .kicker {
-    margin: 0.85rem 0 2.25rem;
-    color: var(--mute);
-    font-style: italic;
-  }
-  .card {
-    background: var(--sheet);
-    border: 1px solid var(--rule);
-    padding: 1.45rem 1.2rem 1.25rem;
-    margin: 0 0 1.15rem;
-  }
-  .card h2 {
-    margin: 0 0 0.75rem;
-    font-size: var(--step-2);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-  .card h2 a { color: inherit; text-decoration: none; }
-  .card h2 a:hover { color: var(--green); }
-  .card p { margin: 0 0 1.15rem; }
-  .meta { margin: 0; color: var(--mute); }
-  #ranks { margin-top: 3.25rem; }
-  #ranks h2 {
-    margin: 0 0 0.35rem;
-    font-size: var(--step-1);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-  .range-now { margin: 0 0 0.85rem; color: var(--mute); font-style: italic; }
-  .ranges { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .kicker { margin: 0.35rem 0 0.8rem; color: var(--mute); }
+  .ranges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ranges button {
     appearance: none;
+    min-width: 0;
+    min-height: 2.75rem;
+    margin-left: -1px;
+    padding: 0.45rem 0.2rem;
+    border: 1px solid var(--ink);
     background: transparent;
     color: var(--ink);
-    border: 1px solid var(--rule);
-    margin-left: -1px;
-    min-width: 0;
-    min-height: 3rem;
-    padding: 0.7rem 0.25rem;
-    font: inherit;
-    font-size: var(--step-0);
     cursor: pointer;
   }
   .ranges button:first-child { margin-left: 0; }
   .ranges button[aria-checked="true"] {
     background: var(--green);
-    color: var(--paper);
     border-color: var(--green);
-    position: relative;
+    color: var(--paper);
   }
-  ol { list-style: none; margin: 1.15rem 0 0; padding: 0; }
-  li {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    gap: 0.75rem;
+  .ranks {
+    display: flex;
+    gap: 0.45rem;
+    margin: 0.7rem 0 0.9rem;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+  }
+  .ranks li {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 0.4rem;
     align-items: baseline;
-    padding: 0.72rem 0;
-    border-top: 1px solid var(--rule);
+    border: 1px solid var(--ink);
+    background: var(--tile);
+    padding: 0.4rem 0.55rem;
   }
-  .rank { color: var(--green); font-variant-numeric: tabular-nums; }
-  .who { min-width: 0; overflow-wrap: anywhere; }
-  .count { font-variant-numeric: tabular-nums; }
-  .empty, .err { color: var(--mute); }
+  .num { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .count { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .empty { color: var(--mute); margin: 0.7rem 0; }
   .err { color: #6b2b2b; }
-  footer { margin-top: 2.5rem; color: var(--mute); }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .tile {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 11.25rem;
+    padding: 0.7rem 0.75rem 0.65rem;
+    border: 1px solid var(--ink);
+    background: var(--tile);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .tile:hover { border-color: var(--green); }
+  .label {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0;
+    color: var(--green);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--green);
+    color: var(--paper);
+    padding: 0.08rem 0.35rem;
+  }
+  .tile h2 {
+    margin: 0.4rem 0 0;
+    max-height: 2.4em;
+    font-family: Newsreader, Georgia, serif;
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .swatch {
+    flex: 1 1 auto;
+    min-height: 3.15rem;
+    margin: 0.55rem 0 0;
+    padding: 0.55rem 0.6rem;
+    background: var(--swatch);
+    color: var(--ink);
+    line-height: 1.3;
+    overflow: hidden;
+  }
+  .swatch span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.55rem;
+    color: var(--mute);
+    font-size: 0.78rem;
+  }
+  .open {
+    color: var(--green);
+    font-weight: 600;
+  }
+  dialog {
+    width: min(32rem, calc(100% - 1.5rem));
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 1.1rem 1.15rem 1rem;
+  }
+  dialog::backdrop { background: rgba(22, 20, 16, 0.5); }
+  dialog h2 {
+    margin: 0.45rem 0 0.7rem;
+    font-family: Newsreader, Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  dialog .full { margin: 0 0 1rem; white-space: pre-wrap; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.8rem 1.1rem; margin: 0 0 1rem; font-weight: 600; }
+  .close {
+    appearance: none;
+    border: 1px solid var(--ink);
+    background: var(--green);
+    color: var(--paper);
+    min-height: 2.6rem;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+  }
+  @media (min-width: 720px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1080px) {
+    .board {
+      display: grid;
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 0.85rem;
+      align-items: start;
+      height: 100vh;
+      padding: 0.85rem;
+      overflow: hidden;
+    }
+    .side {
+      max-height: calc(100vh - 1.7rem);
+      overflow: auto;
+    }
+    .ranks {
+      display: block;
+      margin: 0.75rem 0 0;
+      overflow: visible;
+    }
+    .ranks li {
+      display: grid;
+      grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+      gap: 0.45rem;
+      border: 0;
+      border-top: 1px solid var(--line);
+      background: transparent;
+      padding: 0.48rem 0;
+    }
+    .main { min-height: 0; height: calc(100vh - 1.7rem); overflow: auto; }
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: calc((100vh - 1.7rem - 1.4rem) / 3);
+      height: auto;
+    }
+    .tile { height: 100%; min-height: 0; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header class="mast">
-    <h1>CC Geeks</h1>
-    <a class="jump" href="#ranks">Account ranks</a>
-  </header>
-  <div class="rules" aria-hidden="true"><span></span></div>
-  <p class="kicker" id="kicker">Deals posted to <a href="https://t.me/cc_super30">@cc_super30</a>.</p>
-  <p class="err" id="err" hidden></p>
-  <div id="list"></div>
-  <section id="ranks">
-    <h2>Accounts</h2>
-    <p class="range-now" id="range-now">Last 7 days</p>
+<div class="board">
+  <aside class="side">
+    <h1 class="brand">CC Geeks</h1>
+    <p class="kicker">Posted to <a href="https://t.me/cc_super30">@cc_super30</a></p>
     <div class="ranges" role="radiogroup" aria-label="Rank accounts over">
       <button type="button" role="radio" data-range="1" aria-checked="false">1 day</button>
       <button type="button" role="radio" data-range="7" aria-checked="true">7 days</button>
       <button type="button" role="radio" data-range="30" aria-checked="false">30 days</button>
     </div>
-    <p class="empty" id="board-empty" hidden></p>
-    <ol id="board"></ol>
-  </section>
-  <footer>Posted to <a href="https://t.me/cc_super30">@cc_super30</a>.</footer>
-</main>
+    <p class="empty" id="rank-empty" hidden></p>
+    <ol class="ranks" id="ranks"></ol>
+  </aside>
+  <div class="main">
+    <p class="err" id="err" hidden></p>
+    <p class="empty" id="deal-empty" hidden></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+<dialog id="deal">
+  <p class="label" id="d-label"></p>
+  <h2 id="d-title"></h2>
+  <p class="full" id="d-text"></p>
+  <p class="links" id="d-links"></p>
+  <button class="close" type="button" id="d-close">Close</button>
+</dialog>
 <script>
 const API = "https://xkswokfeuvhgnricksdg.supabase.co/functions/v1/ccgeeks-board?view=public";
 const RANGES = { "1": 86400000, "7": 7 * 86400000, "30": 30 * 86400000 };
-const RANGE_LABEL = { "1": "Last 1 day", "7": "Last 7 days", "30": "Last 30 days" };
 let posted = [];
 let range = "7";
 
@@ -189,70 +299,12 @@ function safeChannel(url) {
   }
 }
 
-function link(href, label) {
-  const a = document.createElement("a");
-  a.href = href;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  a.appendChild(node(label));
-  return a;
+function showable(deal) {
+  return (deal.headline || "").trim() || (deal.text || "").trim();
 }
 
-function card(deal) {
-  const article = document.createElement("article");
-  article.className = "card";
-  const title = document.createElement("h2");
-  let headline = (deal.headline || "").trim();
-  let body = (deal.text || "").trim();
-  if (!headline) {
-    headline = body;
-    body = "";
-  }
-  const channel = safeChannel(deal.channel_url);
-  const tweet = safeTweet(deal.tweet_url);
-  const primary = channel || tweet;
-  if (primary) title.appendChild(link(primary, headline));
-  else title.appendChild(node(headline));
-  article.appendChild(title);
-  if (body && body !== headline) {
-    const p = document.createElement("p");
-    p.appendChild(node(body));
-    article.appendChild(p);
-  }
-  const meta = document.createElement("p");
-  meta.className = "meta";
-  const handle = (deal.handle || "").trim();
-  if (handle) {
-    meta.appendChild(node("via "));
-    if (tweet && tweet !== primary) meta.appendChild(link(tweet, "@" + handle));
-    else meta.appendChild(node("@" + handle));
-  }
-  const time = when(deal.seen_at);
-  if (time) meta.appendChild(node((handle ? " · " : "") + time));
-  article.appendChild(meta);
-  return article;
-}
-
-function renderDeals() {
-  const list = document.getElementById("list");
-  const deals = posted.filter((deal) => (deal.headline || "").trim() || (deal.text || "").trim());
-  list.replaceChildren();
-  if (!deals.length) {
-    const empty = document.createElement("p");
-    empty.className = "empty";
-    empty.appendChild(node("Nothing has been posted in the last 30 days."));
-    list.appendChild(empty);
-    return;
-  }
-  for (const deal of deals) list.appendChild(card(deal));
-}
-
-function renderRanks() {
-  document.getElementById("range-now").replaceChildren(node(RANGE_LABEL[range]));
-  for (const button of document.querySelectorAll(".ranges button")) {
-    button.setAttribute("aria-checked", button.dataset.range === range ? "true" : "false");
-  }
-  const cutoff = Date.now() - RANGES[range];
+function ranksFor(days) {
+  const cutoff = Date.now() - RANGES[days];
   const counts = new Map();
   for (const deal of posted) {
     const handle = (deal.handle || "").trim();
@@ -260,39 +312,156 @@ function renderRanks() {
     if (!handle || Number.isNaN(at) || at < cutoff) continue;
     counts.set(handle, (counts.get(handle) || 0) + 1);
   }
-  const rows = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const board = document.getElementById("board");
-  const empty = document.getElementById("board-empty");
-  board.replaceChildren();
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([handle, count], index) => ({ handle, count, rank: index + 1 }));
+}
+
+function renderRanks() {
+  for (const button of document.querySelectorAll(".ranges button")) {
+    button.setAttribute("aria-checked", button.dataset.range === range ? "true" : "false");
+  }
+  const rows = ranksFor(range);
+  const list = document.getElementById("ranks");
+  const empty = document.getElementById("rank-empty");
+  list.replaceChildren();
   empty.replaceChildren();
   if (!rows.length) {
     empty.hidden = false;
     empty.appendChild(node("No account posted in this range."));
+    return rows;
+  }
+  empty.hidden = true;
+  for (const row of rows) {
+    const item = document.createElement("li");
+    const num = document.createElement("span");
+    num.className = "num";
+    num.appendChild(node(String(row.rank)));
+    const who = document.createElement("span");
+    who.appendChild(node("@" + row.handle));
+    const count = document.createElement("span");
+    count.className = "count";
+    count.appendChild(node(String(row.count)));
+    item.append(num, who, count);
+    list.appendChild(item);
+  }
+  return rows;
+}
+
+function preview(deal) {
+  const text = (deal.text || "").trim();
+  const headline = (deal.headline || "").trim();
+  if (text && text !== headline) return text;
+  return headline;
+}
+
+function openDeal(deal, rank) {
+  const headline = (deal.headline || "").trim() || preview(deal);
+  const label = document.getElementById("d-label");
+  label.replaceChildren();
+  if (rank) {
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.appendChild(node("#" + rank));
+    label.appendChild(badge);
+  }
+  const handle = (deal.handle || "").trim();
+  if (handle) label.appendChild(node((rank ? " " : "") + "@" + handle));
+  document.getElementById("d-title").replaceChildren(node(headline));
+  const body = (deal.text || "").trim();
+  document.getElementById("d-text").replaceChildren(node(body && body !== headline ? body : "Posted to the channel."));
+  const links = document.getElementById("d-links");
+  links.replaceChildren();
+  const channel = safeChannel(deal.channel_url);
+  const tweet = safeTweet(deal.tweet_url);
+  if (channel) {
+    const a = document.createElement("a");
+    a.href = channel;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.appendChild(node("Channel post"));
+    links.appendChild(a);
+  }
+  if (tweet) {
+    const a = document.createElement("a");
+    a.href = tweet;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.appendChild(node("Original tweet"));
+    links.appendChild(a);
+  }
+  const time = when(deal.seen_at);
+  if (time) links.appendChild(node(time));
+  document.getElementById("deal").showModal();
+}
+
+function renderDeals(rows) {
+  const byHandle = new Map(rows.map((row) => [row.handle, row.rank]));
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("deal-empty");
+  const deals = posted.filter(showable);
+  grid.replaceChildren();
+  empty.replaceChildren();
+  if (!deals.length) {
+    empty.hidden = false;
+    empty.appendChild(node("Nothing has been posted in the last 30 days."));
     return;
   }
   empty.hidden = true;
-  rows.forEach(([handle, count], index) => {
-    const item = document.createElement("li");
-    const rank = document.createElement("span");
-    rank.className = "rank";
-    rank.appendChild(node(String(index + 1)));
-    const who = document.createElement("span");
-    who.className = "who";
-    who.appendChild(node("@" + handle));
-    const num = document.createElement("span");
-    num.className = "count";
-    num.appendChild(node(String(count)));
-    item.append(rank, who, num);
-    board.appendChild(item);
-  });
+  for (const deal of deals) {
+    const handle = (deal.handle || "").trim();
+    const rank = byHandle.get(handle) || 0;
+    const headline = (deal.headline || "").trim() || preview(deal);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tile";
+    const label = document.createElement("p");
+    label.className = "label";
+    if (rank) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.appendChild(node("#" + rank));
+      label.appendChild(badge);
+    }
+    label.appendChild(node(handle ? "@" + handle : "Posted"));
+    const title = document.createElement("h2");
+    title.appendChild(node(headline));
+    const swatch = document.createElement("p");
+    swatch.className = "swatch";
+    const blurb = document.createElement("span");
+    blurb.appendChild(node(preview(deal)));
+    swatch.appendChild(blurb);
+    const foot = document.createElement("p");
+    foot.className = "foot";
+    const time = document.createElement("span");
+    time.appendChild(node(when(deal.seen_at)));
+    const action = document.createElement("span");
+    action.className = "open";
+    action.appendChild(node("Open"));
+    foot.append(time, action);
+    button.append(label, title, swatch, foot);
+    button.addEventListener("click", () => openDeal(deal, rank));
+    grid.appendChild(button);
+  }
+}
+
+function render() {
+  const rows = renderRanks();
+  renderDeals(rows);
 }
 
 for (const button of document.querySelectorAll(".ranges button")) {
   button.addEventListener("click", () => {
     range = button.dataset.range;
-    renderRanks();
+    render();
   });
 }
+
+const dialog = document.getElementById("deal");
+document.getElementById("d-close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) dialog.close();
+});
 
 fetch(API).then((res) => res.json()).then((payload) => {
   posted = Array.isArray(payload.posted) ? payload.posted : [];
@@ -302,8 +471,7 @@ fetch(API).then((res) => res.json()).then((payload) => {
     err.hidden = false;
     err.appendChild(node("The deals could not be loaded."));
   }
-  renderDeals();
-  renderRanks();
+  render();
 }).catch(() => {
   const err = document.getElementById("err");
   err.hidden = false;
