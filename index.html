@@ -4,66 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Credit-card and points deals posted to @cc_super30.">
-<meta name="theme-color" content="#f3eee4">
+<meta name="theme-color" content="#000000">
 <title>CC Geeks</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    color-scheme: light;
-    --paper: #f3eee4;
-    --tile: #fbf8f2;
-    --swatch: #efe6d4;
-    --ink: #161410;
-    --green: #16382c;
-    --mute: #5c564c;
-    --line: rgba(22, 20, 16, 0.22);
+    color-scheme: dark;
+    --bg: #000;
+    --bubble: #32262a;
+    --preview: #2a2e41;
+    --text: #fff;
+    --link: #5880dc;
+    --muted: #b7b1b3;
+    --line: rgba(255, 255, 255, 0.16);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: Outfit, "Avenir Next", "Segoe UI", sans-serif;
-    font-size: 0.95rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
     line-height: 1.35;
   }
-  button, a { font: inherit; }
-  a { color: var(--green); }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-  .board { padding: 0.85rem 0.85rem 2rem; }
-  .brand {
-    margin: 0;
-    font-family: Newsreader, Georgia, serif;
-    font-size: 1.7rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1;
-  }
-  .kicker { margin: 0.35rem 0 0.8rem; color: var(--mute); }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .board { padding: 0.85rem 0.85rem 2.5rem; }
+  .brand { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+  .kicker { margin: 0.3rem 0 0.75rem; color: var(--muted); }
   .ranges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ranges button {
     appearance: none;
     min-width: 0;
-    min-height: 2.75rem;
+    min-height: 2.7rem;
     margin-left: -1px;
-    padding: 0.45rem 0.2rem;
-    border: 1px solid var(--ink);
+    padding: 0.4rem 0.15rem;
+    border: 1px solid #4a4044;
     background: transparent;
-    color: var(--ink);
+    color: var(--text);
+    font: inherit;
     cursor: pointer;
   }
   .ranges button:first-child { margin-left: 0; }
   .ranges button[aria-checked="true"] {
-    background: var(--green);
-    border-color: var(--green);
-    color: var(--paper);
+    background: var(--link);
+    border-color: var(--link);
+    color: #fff;
   }
   .ranks {
     display: flex;
     gap: 0.45rem;
-    margin: 0.7rem 0 0.9rem;
+    margin: 0.7rem 0 0.85rem;
     padding: 0;
     list-style: none;
     overflow-x: auto;
@@ -73,119 +64,51 @@
     display: flex;
     gap: 0.4rem;
     align-items: baseline;
-    border: 1px solid var(--ink);
-    background: var(--tile);
-    padding: 0.4rem 0.55rem;
+    border: 1px solid #4a4044;
+    border-radius: 14px;
+    padding: 0.4rem 0.6rem;
+    background: var(--bubble);
   }
-  .num { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .count { font-variant-numeric: tabular-nums; font-weight: 600; }
-  .empty { color: var(--mute); margin: 0.7rem 0; }
-  .err { color: #6b2b2b; }
+  .num, .count { font-variant-numeric: tabular-nums; font-weight: 650; }
+  .num { color: var(--link); }
+  .empty { color: var(--muted); margin: 0.6rem 0; }
+  .err { color: #ffb4b4; }
   .grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.7rem;
+    gap: 0.85rem;
+    align-items: start;
   }
-  .tile {
-    appearance: none;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-height: 11.25rem;
-    padding: 0.7rem 0.75rem 0.65rem;
-    border: 1px solid var(--ink);
-    background: var(--tile);
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    overflow: hidden;
+  .bubble {
+    background: var(--bubble);
+    color: var(--text);
+    border-radius: 18px;
+    padding: 12px 14px 14px;
   }
-  .tile:hover { border-color: var(--green); }
-  .label {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
+  .card:has(.tweet) .bubble { border-radius: 18px 18px 6px 6px; }
+  .bubble h2 {
     margin: 0;
-    color: var(--green);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.28;
   }
-  .badge {
-    display: inline-block;
-    background: var(--green);
-    color: var(--paper);
-    padding: 0.08rem 0.35rem;
-  }
-  .tile h2 {
-    margin: 0.4rem 0 0;
-    max-height: 2.4em;
-    font-family: Newsreader, Georgia, serif;
-    font-size: 1.12rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .swatch {
-    flex: 1 1 auto;
-    min-height: 3.15rem;
-    margin: 0.55rem 0 0;
-    padding: 0.55rem 0.6rem;
-    background: var(--swatch);
-    color: var(--ink);
-    line-height: 1.3;
-    overflow: hidden;
-  }
-  .swatch span {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 0.55rem;
-    color: var(--mute);
-    font-size: 0.78rem;
-  }
-  .open {
-    color: var(--green);
-    font-weight: 600;
-  }
-  dialog {
-    width: min(32rem, calc(100% - 1.5rem));
-    border: 1px solid var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    padding: 1.1rem 1.15rem 1rem;
-  }
-  dialog::backdrop { background: rgba(22, 20, 16, 0.5); }
-  dialog h2 {
-    margin: 0.45rem 0 0.7rem;
-    font-family: Newsreader, Georgia, serif;
-    font-size: 1.55rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-  dialog .full { margin: 0 0 1rem; white-space: pre-wrap; }
-  .links { display: flex; flex-wrap: wrap; gap: 0.8rem 1.1rem; margin: 0 0 1rem; font-weight: 600; }
-  .close {
-    appearance: none;
-    border: 1px solid var(--ink);
-    background: var(--green);
-    color: var(--paper);
-    min-height: 2.6rem;
-    padding: 0.4rem 0.9rem;
-    cursor: pointer;
+  .money, .tags, .exp, .via { margin: 0; }
+  .money { margin-top: 0.45rem; }
+  .bubble ul { margin: 0.75rem 0; padding-left: 1.15rem; }
+  .bubble li { margin: 0.12rem 0; }
+  .tags { margin-top: 0.35rem; }
+  .exp { margin-top: 0.2rem; }
+  .via { margin-top: 0.45rem; }
+  .src { display: inline-block; margin-top: 0.75rem; font-weight: 500; }
+  .tweet {
+    margin: 0;
+    padding: 12px 14px 14px;
+    background: var(--preview);
+    color: #f4f4f6;
+    border-radius: 6px 6px 18px 18px;
+    white-space: pre-wrap;
+    font: inherit;
+    line-height: 1.35;
   }
   @media (min-width: 720px) {
     .grid { grid-template-columns: 1fr 1fr; }
@@ -194,37 +117,28 @@
     .board {
       display: grid;
       grid-template-columns: 16rem minmax(0, 1fr);
-      gap: 0.85rem;
+      gap: 0.9rem;
       align-items: start;
-      height: 100vh;
-      padding: 0.85rem;
-      overflow: hidden;
+      min-height: 100vh;
     }
-    .side {
-      max-height: calc(100vh - 1.7rem);
-      overflow: auto;
-    }
+    .side { position: sticky; top: 0.85rem; }
     .ranks {
       display: block;
+      max-height: calc(100vh - 9rem);
       margin: 0.75rem 0 0;
-      overflow: visible;
+      overflow: auto;
     }
     .ranks li {
       display: grid;
       grid-template-columns: 1.6rem minmax(0, 1fr) auto;
       gap: 0.45rem;
       border: 0;
+      border-radius: 0;
       border-top: 1px solid var(--line);
       background: transparent;
-      padding: 0.48rem 0;
+      padding: 0.48rem 0.1rem;
     }
-    .main { min-height: 0; height: calc(100vh - 1.7rem); overflow: auto; }
-    .grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-rows: calc((100vh - 1.7rem - 1.4rem) / 3);
-      height: auto;
-    }
-    .tile { height: 100%; min-height: 0; }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
 </head>
@@ -247,33 +161,15 @@
     <div class="grid" id="grid"></div>
   </div>
 </div>
-<dialog id="deal">
-  <p class="label" id="d-label"></p>
-  <h2 id="d-title"></h2>
-  <p class="full" id="d-text"></p>
-  <p class="links" id="d-links"></p>
-  <button class="close" type="button" id="d-close">Close</button>
-</dialog>
 <script>
 const API = "https://xkswokfeuvhgnricksdg.supabase.co/functions/v1/ccgeeks-board?view=public";
 const RANGES = { "1": 86400000, "7": 7 * 86400000, "30": 30 * 86400000 };
+const MARK = { signup_bonus: "💳", transfer_bonus: "🔁", retention: "🎁", award_chart: "📊", program_news: "📰", retail_offer: "🛍️", redemption_sweet_spot: "✈️" };
 let posted = [];
 let range = "7";
 
 function node(value) {
   return document.createTextNode(value == null ? "" : String(value));
-}
-
-function when(iso) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date) + " IST";
 }
 
 function safeTweet(url) {
@@ -288,19 +184,8 @@ function safeTweet(url) {
   }
 }
 
-function safeChannel(url) {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:" || parsed.hostname !== "t.me") return "";
-    if (!/^\/cc_super30\/\d+$/.test(parsed.pathname)) return "";
-    return parsed.toString();
-  } catch {
-    return "";
-  }
-}
-
 function showable(deal) {
-  return (deal.headline || "").trim() || (deal.text || "").trim();
+  return (deal.headline || "").trim() || (deal.tweet_text || "").trim() || (deal.bullets || []).length;
 }
 
 function ranksFor(days) {
@@ -329,7 +214,7 @@ function renderRanks() {
   if (!rows.length) {
     empty.hidden = false;
     empty.appendChild(node("No account posted in this range."));
-    return rows;
+    return;
   }
   empty.hidden = true;
   for (const row of rows) {
@@ -345,58 +230,68 @@ function renderRanks() {
     item.append(num, who, count);
     list.appendChild(item);
   }
-  return rows;
 }
 
-function preview(deal) {
-  const text = (deal.text || "").trim();
+function addLine(parent, className, text) {
+  const p = document.createElement("p");
+  p.className = className;
+  p.appendChild(node(text));
+  parent.appendChild(p);
+}
+
+function card(deal) {
+  const article = document.createElement("article");
+  article.className = "card";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
   const headline = (deal.headline || "").trim();
-  if (text && text !== headline) return text;
-  return headline;
-}
-
-function openDeal(deal, rank) {
-  const headline = (deal.headline || "").trim() || preview(deal);
-  const label = document.getElementById("d-label");
-  label.replaceChildren();
-  if (rank) {
-    const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.appendChild(node("#" + rank));
-    label.appendChild(badge);
+  const mark = MARK[deal.category] || "";
+  if (headline) {
+    const title = document.createElement("h2");
+    title.appendChild(node((mark ? mark + " " : "") + headline));
+    bubble.appendChild(title);
   }
+  if (deal.value) addLine(bubble, "money", "💰 " + deal.value);
+  const bullets = Array.isArray(deal.bullets) ? deal.bullets.map((item) => String(item).trim()).filter(Boolean) : [];
+  if (bullets.length) {
+    const list = document.createElement("ul");
+    for (const item of bullets) {
+      const li = document.createElement("li");
+      li.appendChild(node(item));
+      list.appendChild(li);
+    }
+    bubble.appendChild(list);
+  }
+  const tags = Array.isArray(deal.entities) ? deal.entities.map((item) => String(item).trim()).filter(Boolean) : [];
+  if (tags.length) addLine(bubble, "tags", "🏷️ " + tags.join(", "));
+  if (deal.expiry) addLine(bubble, "exp", "⏰ Expires: " + deal.expiry);
   const handle = (deal.handle || "").trim();
-  if (handle) label.appendChild(node((rank ? " " : "") + "@" + handle));
-  document.getElementById("d-title").replaceChildren(node(headline));
-  const body = (deal.text || "").trim();
-  document.getElementById("d-text").replaceChildren(node(body && body !== headline ? body : "Posted to the channel."));
-  const links = document.getElementById("d-links");
-  links.replaceChildren();
-  const channel = safeChannel(deal.channel_url);
+  if (handle) {
+    const via = deal.urgency === "high" ? "🔥" : deal.urgency === "med" ? "⏳" : "·";
+    addLine(bubble, "via", via + " via @" + handle);
+  }
   const tweet = safeTweet(deal.tweet_url);
-  if (channel) {
-    const a = document.createElement("a");
-    a.href = channel;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.appendChild(node("Channel post"));
-    links.appendChild(a);
-  }
   if (tweet) {
-    const a = document.createElement("a");
-    a.href = tweet;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.appendChild(node("Original tweet"));
-    links.appendChild(a);
+    const link = document.createElement("a");
+    link.className = "src";
+    link.href = tweet;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.appendChild(node("View original tweet →"));
+    bubble.appendChild(link);
   }
-  const time = when(deal.seen_at);
-  if (time) links.appendChild(node(time));
-  document.getElementById("deal").showModal();
+  article.appendChild(bubble);
+  const body = (deal.tweet_text || "").trim();
+  if (body) {
+    const pre = document.createElement("pre");
+    pre.className = "tweet";
+    pre.appendChild(node(body));
+    article.appendChild(pre);
+  }
+  return article;
 }
 
-function renderDeals(rows) {
-  const byHandle = new Map(rows.map((row) => [row.handle, row.rank]));
+function renderDeals() {
   const grid = document.getElementById("grid");
   const empty = document.getElementById("deal-empty");
   const deals = posted.filter(showable);
@@ -408,46 +303,12 @@ function renderDeals(rows) {
     return;
   }
   empty.hidden = true;
-  for (const deal of deals) {
-    const handle = (deal.handle || "").trim();
-    const rank = byHandle.get(handle) || 0;
-    const headline = (deal.headline || "").trim() || preview(deal);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "tile";
-    const label = document.createElement("p");
-    label.className = "label";
-    if (rank) {
-      const badge = document.createElement("span");
-      badge.className = "badge";
-      badge.appendChild(node("#" + rank));
-      label.appendChild(badge);
-    }
-    label.appendChild(node(handle ? "@" + handle : "Posted"));
-    const title = document.createElement("h2");
-    title.appendChild(node(headline));
-    const swatch = document.createElement("p");
-    swatch.className = "swatch";
-    const blurb = document.createElement("span");
-    blurb.appendChild(node(preview(deal)));
-    swatch.appendChild(blurb);
-    const foot = document.createElement("p");
-    foot.className = "foot";
-    const time = document.createElement("span");
-    time.appendChild(node(when(deal.seen_at)));
-    const action = document.createElement("span");
-    action.className = "open";
-    action.appendChild(node("Open"));
-    foot.append(time, action);
-    button.append(label, title, swatch, foot);
-    button.addEventListener("click", () => openDeal(deal, rank));
-    grid.appendChild(button);
-  }
+  for (const deal of deals) grid.appendChild(card(deal));
 }
 
 function render() {
-  const rows = renderRanks();
-  renderDeals(rows);
+  renderRanks();
+  renderDeals();
 }
 
 for (const button of document.querySelectorAll(".ranges button")) {
@@ -456,12 +317,6 @@ for (const button of document.querySelectorAll(".ranges button")) {
     render();
   });
 }
-
-const dialog = document.getElementById("deal");
-document.getElementById("d-close").addEventListener("click", () => dialog.close());
-dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) dialog.close();
-});
 
 fetch(API).then((res) => res.json()).then((payload) => {
   posted = Array.isArray(payload.posted) ? payload.posted : [];
