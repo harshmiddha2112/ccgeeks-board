@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CC Geeks</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; background: #111; color: #f4f4f5; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+  h1 { font-size: 1.35rem; margin: 0.2rem 0; }
+  .sub, .card footer, .card time, .stats span { color: #a1a1aa; }
+  .sub { margin: 0 0 1rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+  .stats button { appearance: none; border: 2px solid transparent; background: #1c1c1f; color: #f4f4f5; border-radius: 12px; padding: 0.7rem 0.4rem; text-align: center; font: inherit; }
+  .stats button.on { border-color: #fafafa; }
+  .stats b { display: block; font-size: 1.3rem; }
+  .stats span { font-size: 0.75rem; }
+  .stats button.forwarded { background: #14532d; color: #dcfce7; }
+  .stats button.forwarded span { color: #86efac; }
+  .stats button.ai_filter { background: #9f1239; color: #ffe4e6; }
+  .stats button.ai_filter span { color: #fecdd3; }
+  .stats button.pre_filter { background: #44403c; color: #f5f5f4; }
+  .stats button.pre_filter span { color: #d6d3d1; }
+  .stats button.pipeline { background: #713f12; color: #fef3c7; }
+  .stats button.pipeline span { color: #fcd34d; }
+  .stats button.merged { background: #1e3a8a; color: #dbeafe; }
+  .stats button.merged span { color: #93c5fd; }
+  .card { background: #1c1c1f; border-radius: 14px; padding: 0.9rem 1rem; margin: 0 0 0.7rem; }
+  .card header { display: flex; gap: 0.55rem; align-items: baseline; flex-wrap: wrap; }
+  .card a { color: #e4e4e7; font-weight: 650; text-decoration: none; }
+  .card time { margin-left: auto; font-size: 0.8rem; }
+  .card p { margin: 0.55rem 0 0.35rem; white-space: pre-wrap; }
+  .card footer { font-size: 0.85rem; }
+  .pill { font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 0.15rem 0.5rem; background: #3f3f46; }
+  .pill.forwarded { background: #14532d; color: #bbf7d0; }
+  .pill.merged { background: #1e3a8a; color: #bfdbfe; }
+  .pill.pipeline { background: #713f12; color: #fde68a; }
+  .pill.ai_filter { background: #9f1239; color: #ffe4e6; }
+  .pill.pre_filter { background: #44403c; color: #f5f5f4; }
+  .empty { color: #a1a1aa; }
+  .err { color: #fecaca; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CC Geeks</h1>
+  <p class="sub" id="sub">Pull to refresh</p>
+  <section class="stats" id="stats"></section>
+  <p class="err" id="err" hidden></p>
+  <div id="list"></div>
+</main>
+<script>
+const LABELS = {
+  all: "All",
+  pipeline: "Pipeline",
+  forwarded: "Posted",
+  ai_filter: "Dropped",
+  pre_filter: "Skipped",
+  merged: "Merged",
+  dedup: "Already posted",
+};
+const TABS = ["all", "pipeline", "forwarded", "ai_filter", "pre_filter", "merged"];
+const API = "https://xkswokfeuvhgnricksdg.supabase.co/functions/v1/ccgeeks-board";
+let data = { counts: {}, tweets: [], pipeline: [] };
+let active = "all";
+
+function text(value) {
+  return document.createTextNode(value == null ? "" : String(value));
+}
+
+function when(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date) + " IST";
+}
+
+function card(row) {
+  const article = document.createElement("article");
+  article.className = "card";
+  const header = document.createElement("header");
+  const pill = document.createElement("span");
+  pill.className = "pill " + (row.action || "");
+  pill.appendChild(text(LABELS[row.action] || row.action));
+  const link = document.createElement("a");
+  link.href = row.tweet_url || "#";
+  link.appendChild(text("@" + (row.handle || "")));
+  const time = document.createElement("time");
+  time.appendChild(text(when(row.seen_at)));
+  header.append(pill, link, time);
+  const body = document.createElement("p");
+  body.appendChild(text((row.tweet_text || "").trim() || "Text was not saved for this one."));
+  const foot = document.createElement("footer");
+  const bits = [
+    (row.ai_category || "").replaceAll("_", " "),
+    row.ai_confidence == null ? "" : Math.round(Number(row.ai_confidence) * 100) + "%",
+    row.drop_reason || "",
+  ].filter(Boolean);
+  foot.appendChild(text(bits.join(" · ")));
+  article.append(header, body, foot);
+  return article;
+}
+
+function rowsFor(tab) {
+  if (tab === "pipeline") return data.pipeline || [];
+  if (tab === "all") return [...(data.pipeline || []), ...(data.tweets || [])];
+  return (data.tweets || []).filter((row) => row.action === tab);
+}
+
+function render() {
+  const sub = document.getElementById("sub");
+  sub.replaceChildren(text(
+    active === "pipeline"
+      ? "Waiting to be classified · pull to refresh"
+      : "Last 24 hours · pull to refresh",
+  ));
+  const stats = document.getElementById("stats");
+  stats.replaceChildren();
+  for (const action of TABS) {
+    const box = document.createElement("button");
+    box.type = "button";
+    box.className = action + (action === active ? " on" : "");
+    const num = document.createElement("b");
+    const count = action === "all"
+      ? (data.tweets || []).length + (data.pipeline || []).length
+      : (data.counts?.[action] || 0);
+    num.appendChild(text(count));
+    const label = document.createElement("span");
+    label.appendChild(text(LABELS[action]));
+    box.append(num, label);
+    box.addEventListener("click", () => {
+      active = action;
+      render();
+    });
+    stats.append(box);
+  }
+  const list = document.getElementById("list");
+  const rows = rowsFor(active);
+  list.replaceChildren();
+  if (!rows.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.appendChild(text("Nothing in " + (LABELS[active] || active).toLowerCase() + "."));
+    list.append(empty);
+    return;
+  }
+  for (const row of rows) list.append(card(row));
+}
+
+fetch(API).then((res) => res.json()).then((payload) => {
+  data = payload;
+  if (data.error) {
+    const err = document.getElementById("err");
+    err.hidden = false;
+    err.appendChild(text(data.error));
+  }
+  render();
+}).catch(() => {
+  const err = document.getElementById("err");
+  err.hidden = false;
+  err.appendChild(text("Could not load the latest tweets."));
+});
+</script>
+</body>
+</html>

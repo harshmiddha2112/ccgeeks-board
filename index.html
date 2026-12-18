@@ -3,70 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="description" content="Credit-card and points deals posted to @cc_super30.">
+<meta name="theme-color" content="#f3eee4">
 <title>CC Geeks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; font: 16px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; background: #111; color: #f4f4f5; }
-  main { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
-  h1 { font-size: 1.35rem; margin: 0.2rem 0; }
-  .sub, .card footer, .card time, .stats span { color: #a1a1aa; }
-  .sub { margin: 0 0 1rem; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
-  .stats button { appearance: none; border: 2px solid transparent; background: #1c1c1f; color: #f4f4f5; border-radius: 12px; padding: 0.7rem 0.4rem; text-align: center; font: inherit; }
-  .stats button.on { border-color: #fafafa; }
-  .stats b { display: block; font-size: 1.3rem; }
-  .stats span { font-size: 0.75rem; }
-  .stats button.forwarded { background: #14532d; color: #dcfce7; }
-  .stats button.forwarded span { color: #86efac; }
-  .stats button.ai_filter { background: #9f1239; color: #ffe4e6; }
-  .stats button.ai_filter span { color: #fecdd3; }
-  .stats button.pre_filter { background: #44403c; color: #f5f5f4; }
-  .stats button.pre_filter span { color: #d6d3d1; }
-  .stats button.pipeline { background: #713f12; color: #fef3c7; }
-  .stats button.pipeline span { color: #fcd34d; }
-  .stats button.merged { background: #1e3a8a; color: #dbeafe; }
-  .stats button.merged span { color: #93c5fd; }
-  .card { background: #1c1c1f; border-radius: 14px; padding: 0.9rem 1rem; margin: 0 0 0.7rem; }
-  .card header { display: flex; gap: 0.55rem; align-items: baseline; flex-wrap: wrap; }
-  .card a { color: #e4e4e7; font-weight: 650; text-decoration: none; }
-  .card time { margin-left: auto; font-size: 0.8rem; }
-  .card p { margin: 0.55rem 0 0.35rem; white-space: pre-wrap; }
-  .card footer { font-size: 0.85rem; }
-  .pill { font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 0.15rem 0.5rem; background: #3f3f46; }
-  .pill.forwarded { background: #14532d; color: #bbf7d0; }
-  .pill.merged { background: #1e3a8a; color: #bfdbfe; }
-  .pill.pipeline { background: #713f12; color: #fde68a; }
-  .pill.ai_filter { background: #9f1239; color: #ffe4e6; }
-  .pill.pre_filter { background: #44403c; color: #f5f5f4; }
-  .empty { color: #a1a1aa; }
-  .err { color: #fecaca; }
+  :root {
+    color-scheme: light;
+    --paper: #f3eee4;
+    --sheet: #f7f4ec;
+    --ink: #1c1915;
+    --green: #1b3d32;
+    --mute: #5c564c;
+    --rule: rgba(28, 25, 21, 0.2);
+    --step-0: 1.125rem;
+    --step-1: 1.45rem;
+    --step-2: 1.85rem;
+    --step-3: 2.65rem;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Newsreader, "Iowan Old Style", Palatino, Georgia, serif;
+    font-size: var(--step-0);
+    line-height: 1.5;
+    font-optical-sizing: auto;
+  }
+  a { color: var(--green); text-underline-offset: 0.18em; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1.75rem 1.25rem 4.5rem; }
+  .mast {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--step-3);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+  .jump { font-size: var(--step-0); }
+  .rules { border-bottom: 3px solid var(--ink); margin: 0.7rem 0 0; }
+  .rules span { display: block; height: 1px; margin-top: 4px; background: var(--ink); }
+  .kicker {
+    margin: 0.85rem 0 2.25rem;
+    color: var(--mute);
+    font-style: italic;
+  }
+  .card {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    padding: 1.45rem 1.2rem 1.25rem;
+    margin: 0 0 1.15rem;
+  }
+  .card h2 {
+    margin: 0 0 0.75rem;
+    font-size: var(--step-2);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .card h2 a { color: inherit; text-decoration: none; }
+  .card h2 a:hover { color: var(--green); }
+  .card p { margin: 0 0 1.15rem; }
+  .meta { margin: 0; color: var(--mute); }
+  #ranks { margin-top: 3.25rem; }
+  #ranks h2 {
+    margin: 0 0 0.35rem;
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .range-now { margin: 0 0 0.85rem; color: var(--mute); font-style: italic; }
+  .ranges { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .ranges button {
+    appearance: none;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    margin-left: -1px;
+    min-height: 3rem;
+    padding: 0.7rem 0.25rem;
+    font: inherit;
+    font-size: var(--step-0);
+    cursor: pointer;
+  }
+  .ranges button:first-child { margin-left: 0; }
+  .ranges button[aria-checked="true"] {
+    background: var(--green);
+    color: var(--paper);
+    border-color: var(--green);
+    position: relative;
+  }
+  ol { list-style: none; margin: 1.15rem 0 0; padding: 0; }
+  li {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.72rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .rank { color: var(--green); font-variant-numeric: tabular-nums; }
+  .count { font-variant-numeric: tabular-nums; }
+  .empty, .err { color: var(--mute); }
+  .err { color: #6b2b2b; }
+  footer { margin-top: 2.5rem; color: var(--mute); }
 </style>
 </head>
 <body>
 <main>
-  <h1>CC Geeks</h1>
-  <p class="sub" id="sub">Pull to refresh</p>
-  <section class="stats" id="stats"></section>
+  <header class="mast">
+    <h1>CC Geeks</h1>
+    <a class="jump" href="#ranks">Account ranks</a>
+  </header>
+  <div class="rules" aria-hidden="true"><span></span></div>
+  <p class="kicker" id="kicker">Deals posted to <a href="https://t.me/cc_super30">@cc_super30</a>.</p>
   <p class="err" id="err" hidden></p>
   <div id="list"></div>
+  <section id="ranks">
+    <h2>Accounts</h2>
+    <p class="range-now" id="range-now">Last 7 days</p>
+    <div class="ranges" role="radiogroup" aria-label="Rank accounts over">
+      <button type="button" role="radio" data-range="1" aria-checked="false">1 day</button>
+      <button type="button" role="radio" data-range="7" aria-checked="true">7 days</button>
+      <button type="button" role="radio" data-range="30" aria-checked="false">30 days</button>
+    </div>
+    <p class="empty" id="board-empty" hidden></p>
+    <ol id="board"></ol>
+  </section>
+  <footer>Posted to <a href="https://t.me/cc_super30">@cc_super30</a>.</footer>
 </main>
 <script>
-const LABELS = {
-  all: "All",
-  pipeline: "Pipeline",
-  forwarded: "Posted",
-  ai_filter: "Dropped",
-  pre_filter: "Skipped",
-  merged: "Merged",
-  dedup: "Already posted",
-};
-const TABS = ["all", "pipeline", "forwarded", "ai_filter", "pre_filter", "merged"];
-const API = "https://xkswokfeuvhgnricksdg.supabase.co/functions/v1/ccgeeks-board";
-let data = { counts: {}, tweets: [], pipeline: [] };
-let active = "all";
+const API = "https://xkswokfeuvhgnricksdg.supabase.co/functions/v1/ccgeeks-board?view=public";
+const RANGES = { "1": 86400000, "7": 7 * 86400000, "30": 30 * 86400000 };
+const RANGE_LABEL = { "1": "Last 1 day", "7": "Last 7 days", "30": "Last 30 days" };
+let posted = [];
+let range = "7";
 
-function text(value) {
+function node(value) {
   return document.createTextNode(value == null ? "" : String(value));
 }
 
@@ -82,90 +164,147 @@ function when(iso) {
   }).format(date) + " IST";
 }
 
-function card(row) {
+function safeTweet(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return "";
+    if (parsed.hostname !== "x.com" && parsed.hostname !== "twitter.com") return "";
+    if (!/^\/[^/]+\/status\/\d+$/.test(parsed.pathname)) return "";
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
+function safeChannel(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.hostname !== "t.me") return "";
+    if (!/^\/cc_super30\/\d+$/.test(parsed.pathname)) return "";
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
+function link(href, label) {
+  const a = document.createElement("a");
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.appendChild(node(label));
+  return a;
+}
+
+function card(deal) {
   const article = document.createElement("article");
   article.className = "card";
-  const header = document.createElement("header");
-  const pill = document.createElement("span");
-  pill.className = "pill " + (row.action || "");
-  pill.appendChild(text(LABELS[row.action] || row.action));
-  const link = document.createElement("a");
-  link.href = row.tweet_url || "#";
-  link.appendChild(text("@" + (row.handle || "")));
-  const time = document.createElement("time");
-  time.appendChild(text(when(row.seen_at)));
-  header.append(pill, link, time);
-  const body = document.createElement("p");
-  body.appendChild(text((row.tweet_text || "").trim() || "Text was not saved for this one."));
-  const foot = document.createElement("footer");
-  const bits = [
-    (row.ai_category || "").replaceAll("_", " "),
-    row.ai_confidence == null ? "" : Math.round(Number(row.ai_confidence) * 100) + "%",
-    row.drop_reason || "",
-  ].filter(Boolean);
-  foot.appendChild(text(bits.join(" · ")));
-  article.append(header, body, foot);
+  const title = document.createElement("h2");
+  let headline = (deal.headline || "").trim();
+  let body = (deal.text || "").trim();
+  if (!headline) {
+    headline = body;
+    body = "";
+  }
+  const channel = safeChannel(deal.channel_url);
+  const tweet = safeTweet(deal.tweet_url);
+  const primary = channel || tweet;
+  if (primary) title.appendChild(link(primary, headline));
+  else title.appendChild(node(headline));
+  article.appendChild(title);
+  if (body && body !== headline) {
+    const p = document.createElement("p");
+    p.appendChild(node(body));
+    article.appendChild(p);
+  }
+  const meta = document.createElement("p");
+  meta.className = "meta";
+  const handle = (deal.handle || "").trim();
+  if (handle) {
+    meta.appendChild(node("via "));
+    if (tweet && tweet !== primary) meta.appendChild(link(tweet, "@" + handle));
+    else meta.appendChild(node("@" + handle));
+  }
+  const time = when(deal.seen_at);
+  if (time) meta.appendChild(node((handle ? " · " : "") + time));
+  article.appendChild(meta);
   return article;
 }
 
-function rowsFor(tab) {
-  if (tab === "pipeline") return data.pipeline || [];
-  if (tab === "all") return [...(data.pipeline || []), ...(data.tweets || [])];
-  return (data.tweets || []).filter((row) => row.action === tab);
-}
-
-function render() {
-  const sub = document.getElementById("sub");
-  sub.replaceChildren(text(
-    active === "pipeline"
-      ? "Waiting to be classified · pull to refresh"
-      : "Last 24 hours · pull to refresh",
-  ));
-  const stats = document.getElementById("stats");
-  stats.replaceChildren();
-  for (const action of TABS) {
-    const box = document.createElement("button");
-    box.type = "button";
-    box.className = action + (action === active ? " on" : "");
-    const num = document.createElement("b");
-    const count = action === "all"
-      ? (data.tweets || []).length + (data.pipeline || []).length
-      : (data.counts?.[action] || 0);
-    num.appendChild(text(count));
-    const label = document.createElement("span");
-    label.appendChild(text(LABELS[action]));
-    box.append(num, label);
-    box.addEventListener("click", () => {
-      active = action;
-      render();
-    });
-    stats.append(box);
-  }
+function renderDeals() {
   const list = document.getElementById("list");
-  const rows = rowsFor(active);
+  const deals = posted.filter((deal) => (deal.headline || "").trim() || (deal.text || "").trim());
   list.replaceChildren();
-  if (!rows.length) {
+  if (!deals.length) {
     const empty = document.createElement("p");
     empty.className = "empty";
-    empty.appendChild(text("Nothing in " + (LABELS[active] || active).toLowerCase() + "."));
-    list.append(empty);
+    empty.appendChild(node("Nothing has been posted in the last 30 days."));
+    list.appendChild(empty);
     return;
   }
-  for (const row of rows) list.append(card(row));
+  for (const deal of deals) list.appendChild(card(deal));
+}
+
+function renderRanks() {
+  document.getElementById("range-now").replaceChildren(node(RANGE_LABEL[range]));
+  for (const button of document.querySelectorAll(".ranges button")) {
+    button.setAttribute("aria-checked", button.dataset.range === range ? "true" : "false");
+  }
+  const cutoff = Date.now() - RANGES[range];
+  const counts = new Map();
+  for (const deal of posted) {
+    const handle = (deal.handle || "").trim();
+    const at = new Date(deal.seen_at).getTime();
+    if (!handle || Number.isNaN(at) || at < cutoff) continue;
+    counts.set(handle, (counts.get(handle) || 0) + 1);
+  }
+  const rows = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const board = document.getElementById("board");
+  const empty = document.getElementById("board-empty");
+  board.replaceChildren();
+  empty.replaceChildren();
+  if (!rows.length) {
+    empty.hidden = false;
+    empty.appendChild(node("No account posted in this range."));
+    return;
+  }
+  empty.hidden = true;
+  rows.forEach(([handle, count], index) => {
+    const item = document.createElement("li");
+    const rank = document.createElement("span");
+    rank.className = "rank";
+    rank.appendChild(node(String(index + 1)));
+    const who = document.createElement("span");
+    who.appendChild(node("@" + handle));
+    const num = document.createElement("span");
+    num.className = "count";
+    num.appendChild(node(String(count)));
+    item.append(rank, who, num);
+    board.appendChild(item);
+  });
+}
+
+for (const button of document.querySelectorAll(".ranges button")) {
+  button.addEventListener("click", () => {
+    range = button.dataset.range;
+    renderRanks();
+  });
 }
 
 fetch(API).then((res) => res.json()).then((payload) => {
-  data = payload;
-  if (data.error) {
+  posted = Array.isArray(payload.posted) ? payload.posted : [];
+  posted.sort((a, b) => new Date(b.seen_at) - new Date(a.seen_at));
+  if (payload.error || !Array.isArray(payload.posted)) {
     const err = document.getElementById("err");
     err.hidden = false;
-    err.appendChild(text(data.error));
+    err.appendChild(node("The deals could not be loaded."));
   }
-  render();
+  renderDeals();
+  renderRanks();
 }).catch(() => {
   const err = document.getElementById("err");
   err.hidden = false;
-  err.appendChild(text("Could not load the latest tweets."));
+  err.appendChild(node("The deals could not be loaded."));
 });
 </script>
 </body>
