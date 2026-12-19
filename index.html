@@ -1,511 +1,79 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Credit-card and points deals posted to @cc_super30.">
-<meta name="theme-color" content="#121212">
-<title>CC Geeks</title>
-<style>
-  :root {
-    color-scheme: dark;
-    --bg: #121212;
-    --bubble: #1e1e1e;
-    --preview: #2b3036;
-    --text: #fff;
-    --link: #80b0dc;
-    --muted: #b7b1b3;
-    --line: rgba(255, 255, 255, 0.16);
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background-color: var(--bg);
-    background-image: url("assets/chat-pattern.svg");
-    background-repeat: repeat;
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 16px;
-    line-height: 1.35;
-  }
-  a { color: var(--link); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  button:focus-visible, a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-  .board { padding: 0.85rem 0.85rem 2.5rem; }
-  .brand { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
-  .kicker { margin: 0.2rem 0 0.45rem; color: var(--muted); font-size: 0.8rem; }
-  .ranges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ranges button {
-    appearance: none;
-    min-width: 0;
-    min-height: 1.9rem;
-    margin-left: -1px;
-    padding: 0.2rem 0.1rem;
-    border: 1px solid #4a4044;
-    background: transparent;
-    color: var(--text);
-    font: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-  }
-  .ranges button:first-child { margin-left: 0; }
-  .ranges button[aria-checked="true"] {
-    background: var(--link);
-    border-color: var(--link);
-    color: #fff;
-  }
-  .ranks {
-    display: flex;
-    gap: 0.3rem;
-    margin: 0.4rem 0 0.7rem;
-    padding: 0;
-    list-style: none;
-    overflow-x: auto;
-    font-size: 0.75rem;
-    line-height: 1.25;
-  }
-  .ranks li {
-    flex: 0 0 auto;
-    display: flex;
-    gap: 0.28rem;
-    align-items: baseline;
-    min-width: 0;
-    border: 1px solid #4a4044;
-    border-radius: 10px;
-    padding: 0.18rem 0.4rem;
-    background: var(--bubble);
-  }
-  .who {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .num, .count { font-variant-numeric: tabular-nums; font-weight: 650; }
-  .num { color: var(--link); }
-  .empty { color: var(--muted); margin: 0.6rem 0; }
-  .err { color: #ffb4b4; }
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
-    align-items: stretch;
-  }
-  .card {
-    display: flex;
-    flex-direction: column;
-    height: 34rem;
-    overflow: hidden;
-    background: var(--bubble);
-    color: var(--text);
-    border-radius: 15px;
-    padding: 10px 12px 11px;
-  }
-  .deal {
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .top {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) 22px;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .chanlink, .planelink { display: block; line-height: 0; }
-  .chanlink:hover, .planelink:hover { text-decoration: none; }
-  .chan { width: 36px; height: 36px; border-radius: 50%; display: block; }
-  .name { color: var(--link); font-weight: 650; font-size: 15px; }
-  .planelink { justify-self: end; }
-  .plane { width: 20px; height: 20px; display: block; }
-  .card h2 {
-    margin: 0 0 10px;
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-  .money, .tags, .exp, .via { margin: 0; }
-  .money { margin: -4px 0 10px; }
-  .card ul { margin: 0 0 12px; padding-left: 1.2rem; }
-  .card li { margin: 2px 0; padding-left: 0.15rem; }
-  .tags { margin-top: 2px; }
-  .exp { margin-top: 3px; }
-  .via { margin-top: 8px; }
-  .via em { font-style: italic; }
-  .src { display: inline-block; margin: 12px 0 8px; }
-  .preview {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 64px;
-    gap: 10px;
-    align-items: start;
-    flex: 0 0 auto;
-    max-height: 8.75rem;
-    overflow: hidden;
-    background: var(--preview);
-    border-left: 3px solid var(--link);
-    border-radius: 8px;
-    padding: 8px 10px;
-  }
-  .copy { min-width: 0; overflow: hidden; }
-  .xlab { color: var(--link); font-size: 13px; margin: 0; }
-  .acct { margin: 2px 0 6px; font-weight: 700; }
-  .body {
-    margin: 0;
-    overflow: hidden;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font: inherit;
-    line-height: 1.35;
-  }
-  .geek { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; display: block; }
-  .foot {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    flex: 0 0 auto;
-    margin-top: auto;
-    padding-top: 8px;
-    color: #8d8d93;
-    font-size: 13px;
-  }
-  @media (min-width: 720px) {
-    .grid { grid-template-columns: 1fr 1fr; }
-  }
-  @media (min-width: 1080px) {
-    .board {
-      display: grid;
-      grid-template-columns: 12.25rem minmax(0, 1fr);
-      gap: 0.9rem;
-      align-items: start;
-      min-height: 100vh;
-    }
-    .side { position: sticky; top: 0.85rem; }
-    .ranks {
-      display: block;
-      max-height: calc(100vh - 7.2rem);
-      margin: 0.4rem 0 0;
-      overflow: auto;
-    }
-    .ranks li {
-      display: grid;
-      grid-template-columns: 1.05rem minmax(0, 1fr) auto;
-      gap: 0.28rem;
-      border: 0;
-      border-radius: 0;
-      border-top: 1px solid var(--line);
-      background: transparent;
-      padding: 0.14rem 0;
-    }
-    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-</style>
-</head>
-<body>
-<div class="board">
-  <aside class="side">
-    <h1 class="brand">CC Geeks</h1>
-    <p class="kicker">Posted to <a href="https://t.me/cc_super30">@cc_super30</a></p>
-    <div class="ranges" role="radiogroup" aria-label="Rank accounts over">
-      <button type="button" role="radio" data-range="1" aria-checked="false">1 day</button>
-      <button type="button" role="radio" data-range="7" aria-checked="true">7 days</button>
-      <button type="button" role="radio" data-range="30" aria-checked="false">30 days</button>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta
+    name="description"
+    content="See which credit card offers, points and miles deals CC Super30 picked from X in the last 24 hours."
+  >
+  <title>CC Super30 • A day on X</title>
+  <link rel="stylesheet" href="board.css">
+  <header>
+    <nav>
+      <div class="brand"><i></i>CC Super30</div><small id="stamp"
+      >Last 24 hours</small><a
+        href="https://t.me/cc_super30"
+        target="_blank"
+        rel="noopener"
+      >Join Telegram ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <div class="storytabs">
+          <button>01 The flood</button>
+          <button>02 The miss</button>
+          <button>03 The fix</button>
+        </div>
+        <h1></h1>
+        <p id="storycopy"></p>
+        <button class="cta" id="jump" disabled>Explore picks ↓</button>
+      </div>
+      <div class="comic"><div class="paper" role="img"></div></div>
+      <button id="pause" aria-label="Pause story">Ⅱ</button>
+    </section>
+    <div id="proof" role="status">Loading the latest posts…</div>
+    <div class="stats" hidden>
+      <div class="flex">
+        <strong id="scanned"></strong><small>posts scanned</small>
+      </div>
+      <div class="strip" aria-hidden="true"></div>
+      <button class="green flex" id="good">
+        <strong></strong><small>picked</small>
+      </button>
+      <button class="red flex" id="bad">
+        <strong></strong><small>filtered</small>
+      </button>
     </div>
-    <p class="empty" id="rank-empty" hidden></p>
-    <ol class="ranks" id="ranks"></ol>
-  </aside>
-  <div class="main">
-    <p class="err" id="err" hidden></p>
-    <p class="empty" id="deal-empty" hidden></p>
-    <div class="grid" id="grid"></div>
-  </div>
-</div>
-<script>
-const API = "https://xkswokfeuvhgnricksdg.supabase.co/functions/v1/ccgeeks-board?view=public";
-const CHANNEL = "https://t.me/cc_super30";
-const OWNER = "https://x.com/harshmiddha2112";
-const RANGES = { "1": 86400000, "7": 7 * 86400000, "30": 30 * 86400000 };
-let posted = [];
-let range = "7";
-
-function node(value) {
-  return document.createTextNode(value == null ? "" : String(value));
-}
-
-function safeTweet(url) {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:") return "";
-    if (parsed.hostname !== "x.com" && parsed.hostname !== "twitter.com") return "";
-    if (!/^\/[^/]+\/status\/\d+$/.test(parsed.pathname)) return "";
-    return parsed.toString();
-  } catch {
-    return "";
-  }
-}
-
-function showable(deal) {
-  return (deal.headline || "").trim() || (deal.tweet_text || "").trim() || (deal.bullets || []).length;
-}
-
-function ranksFor(days) {
-  const cutoff = Date.now() - RANGES[days];
-  const counts = new Map();
-  for (const deal of posted) {
-    const handle = (deal.handle || "").trim();
-    const at = new Date(deal.seen_at).getTime();
-    if (!handle || Number.isNaN(at) || at < cutoff) continue;
-    counts.set(handle, (counts.get(handle) || 0) + 1);
-  }
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([handle, count], index) => ({ handle, count, rank: index + 1 }));
-}
-
-function renderRanks() {
-  for (const button of document.querySelectorAll(".ranges button")) {
-    button.setAttribute("aria-checked", button.dataset.range === range ? "true" : "false");
-  }
-  const rows = ranksFor(range);
-  const list = document.getElementById("ranks");
-  const empty = document.getElementById("rank-empty");
-  list.replaceChildren();
-  empty.replaceChildren();
-  if (!rows.length) {
-    empty.hidden = false;
-    empty.appendChild(node("No account posted in this range."));
-    return;
-  }
-  empty.hidden = true;
-  for (const row of rows) {
-    const item = document.createElement("li");
-    const num = document.createElement("span");
-    num.className = "num";
-    num.appendChild(node(String(row.rank)));
-    const who = document.createElement("span");
-    who.className = "who";
-    who.appendChild(node("@" + row.handle));
-    const count = document.createElement("span");
-    count.className = "count";
-    count.appendChild(node(String(row.count)));
-    item.append(num, who, count);
-    list.appendChild(item);
-  }
-}
-
-function addLine(parent, className, text) {
-  const p = document.createElement("p");
-  p.className = className;
-  p.appendChild(node(text));
-  parent.appendChild(p);
-}
-
-function postedAt(iso) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const day = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Kolkata",
-    month: "short",
-    day: "numeric",
-  }).format(date);
-  const time = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(date);
-  return day + " at " + time;
-}
-
-function channelLabel(url) {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:" || parsed.hostname !== "t.me") return "";
-    if (!/^\/cc_super30\/\d+$/.test(parsed.pathname)) return "";
-    return "t.me" + parsed.pathname;
-  } catch {
-    return "";
-  }
-}
-
-function ext(href, label) {
-  const link = document.createElement("a");
-  link.href = href;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.setAttribute("aria-label", label);
-  return link;
-}
-
-function plane() {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "plane");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("fill", "#80b0dc");
-  path.setAttribute("d", "M2.2 10.7 21.5 3.1 14.6 21.4l-3.2-7.4-6.8-3.3 5.1 1.2 6.4-6.2-7.4 5.6-6.5-0.6z");
-  svg.appendChild(path);
-  return svg;
-}
-
-function card(deal) {
-  const article = document.createElement("article");
-  article.className = "card";
-  const top = document.createElement("div");
-  top.className = "top";
-  const avatar = document.createElement("img");
-  avatar.className = "chan";
-  avatar.src = "assets/channel-avatar.png";
-  avatar.alt = "";
-  const avatarLink = ext(CHANNEL, "CC Super30 channel");
-  avatarLink.className = "chanlink";
-  avatarLink.appendChild(avatar);
-  const name = ext(OWNER, "Harsh Middha on X");
-  name.className = "name";
-  name.appendChild(node("CC Super30"));
-  const planeLink = ext(CHANNEL, "Open CC Super30 on Telegram");
-  planeLink.className = "planelink";
-  planeLink.appendChild(plane());
-  top.append(avatarLink, name, planeLink);
-  article.appendChild(top);
-
-  const dealBox = document.createElement("div");
-  dealBox.className = "deal";
-  const headline = (deal.headline || "").trim();
-  if (headline) {
-    const title = document.createElement("h2");
-    title.appendChild(node("✨ " + headline));
-    dealBox.appendChild(title);
-  }
-  if (deal.value) addLine(dealBox, "money", "💰 " + deal.value);
-  const bullets = Array.isArray(deal.bullets) ? deal.bullets.map((item) => String(item).trim()).filter(Boolean) : [];
-  if (bullets.length) {
-    const list = document.createElement("ul");
-    for (const item of bullets) {
-      const li = document.createElement("li");
-      li.appendChild(node(item));
-      list.appendChild(li);
-    }
-    dealBox.appendChild(list);
-  }
-  const tags = Array.isArray(deal.entities) ? deal.entities.map((item) => String(item).trim()).filter(Boolean) : [];
-  if (tags.length) addLine(dealBox, "tags", "🏷️ " + tags.join(", "));
-  addLine(dealBox, "exp", "⏰ Expires: " + (deal.expiry || "—"));
-  const handle = (deal.handle || "").trim();
-  const tweet = safeTweet(deal.tweet_url);
-  if (handle) {
-    const via = document.createElement("p");
-    via.className = "via";
-    const em = document.createElement("em");
-    em.appendChild(node("· via "));
-    via.appendChild(em);
-    if (tweet) {
-      const who = document.createElement("a");
-      who.href = tweet;
-      who.target = "_blank";
-      who.rel = "noopener noreferrer";
-      who.appendChild(node("@" + handle));
-      via.appendChild(who);
-    } else {
-      via.appendChild(node("@" + handle));
-    }
-    dealBox.appendChild(via);
-  }
-  if (tweet) {
-    const link = document.createElement("a");
-    link.className = "src";
-    link.href = tweet;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.appendChild(node("View original tweet →"));
-    dealBox.appendChild(link);
-  }
-  article.appendChild(dealBox);
-  const body = (deal.tweet_text || "").trim();
-  if (body) {
-    const preview = document.createElement("div");
-    preview.className = "preview";
-    const copy = document.createElement("div");
-    copy.className = "copy";
-    const xlab = document.createElement("p");
-    xlab.className = "xlab";
-    xlab.appendChild(node("X (formerly Twitter)"));
-    const acct = document.createElement("p");
-    acct.className = "acct";
-    acct.appendChild(node(handle ? "@" + handle + " on X" : "on X"));
-    const text = document.createElement("p");
-    text.className = "body";
-    text.appendChild(node(body));
-    copy.append(xlab, acct, text);
-    preview.appendChild(copy);
-    if (handle) {
-      const mark = document.createElement("img");
-      mark.className = "geek";
-      mark.alt = "";
-      mark.src = "assets/profiles/" + handle.toLowerCase() + ".jpg";
-      mark.addEventListener("error", () => mark.remove());
-      preview.appendChild(mark);
-    }
-    article.appendChild(preview);
-  }
-  const foot = document.createElement("p");
-  foot.className = "foot";
-  const label = channelLabel(deal.channel_url);
-  if (label) {
-    const msg = document.createElement("a");
-    msg.href = deal.channel_url;
-    msg.target = "_blank";
-    msg.rel = "noopener noreferrer";
-    msg.appendChild(node(label));
-    foot.appendChild(msg);
-  }
-  const when = postedAt(deal.seen_at);
-  if (when) foot.appendChild(node(when));
-  if (foot.childNodes.length) article.appendChild(foot);
-  return article;
-}
-
-function renderDeals() {
-  const grid = document.getElementById("grid");
-  const empty = document.getElementById("deal-empty");
-  const deals = posted.filter(showable);
-  grid.replaceChildren();
-  empty.replaceChildren();
-  if (!deals.length) {
-    empty.hidden = false;
-    empty.appendChild(node("Nothing has been posted in the last 30 days."));
-    return;
-  }
-  empty.hidden = true;
-  for (const deal of deals) grid.appendChild(card(deal));
-}
-
-function render() {
-  renderRanks();
-  renderDeals();
-}
-
-for (const button of document.querySelectorAll(".ranges button")) {
-  button.addEventListener("click", () => {
-    range = button.dataset.range;
-    render();
-  });
-}
-
-fetch(API).then((res) => res.json()).then((payload) => {
-  posted = Array.isArray(payload.posted) ? payload.posted : [];
-  posted.sort((a, b) => new Date(b.seen_at) - new Date(a.seen_at));
-  if (payload.error || !Array.isArray(payload.posted)) {
-    const err = document.getElementById("err");
-    err.hidden = false;
-    err.appendChild(node("The deals could not be loaded."));
-  }
-  render();
-}).catch(() => {
-  const err = document.getElementById("err");
-  err.hidden = false;
-  err.appendChild(node("The deals could not be loaded."));
-});
-</script>
-</body>
+    <div class="board" hidden>
+      <section>
+        <div class="rail">
+          <div class="switch">
+            <button class="green" id="picks">✓ Picks <span></span></button>
+            <button class="red" id="skips">Filtered <span></span></button>
+          </div><input
+            type="search"
+            placeholder="Search posts or creators…"
+            aria-label="Search posts or creators"
+          >
+        </div>
+        <div id="context" aria-live="polite"></div>
+        <div id="feed"></div>
+        <button id="archive" hidden>Browse older deals</button>
+      </section>
+      <aside>
+        <div class="meta">
+          <h2>Creator activity</h2>
+          <button id="reset">All creators</button>
+        </div>
+        <p>Select a creator to explore both feeds.</p>
+        <div class="legend" title="All posts, picks, filtered">
+          <b>All</b><b class="green">✓</b><b class="red">×</b>
+        </div>
+        <div id="people"></div>
+      </aside>
+    </div>
+  </main>
+  <script src="board.js"></script>
 </html>
